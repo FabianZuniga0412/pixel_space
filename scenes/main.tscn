@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3 uid="uid://o64c1wj1brhq"]
+
+[ext_resource type="PackedScene" uid="uid://b46jgwotwhwjv" path="res://scenes/player.tscn" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://c5mhfqto1rg8a" path="res://scripts/EnemySpawner.gd" id="2_0wfyh"]
+[ext_resource type="Texture2D" uid="uid://bcbwpr07w307" path="res://assets/BackGround/Estrella.png" id="3_sugp2"]
+
+[sub_resource type="Gradient" id="Gradient_jyhfs"]
+offsets = PackedFloat32Array(0, 0.25028703, 0.67967856, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.3126823, 0.3126823, 0.3126823, 1, 0.7680827, 0.7680827, 0.7680827, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_tbgi4"]
+gradient = SubResource("Gradient_jyhfs")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_tefeu"]
+lifetime_randomness = 1.0
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(500, 500, 1)
+spread = 30.0
+initial_velocity_min = 2.0
+initial_velocity_max = 10.0
+gravity = Vector3(0, 0, 0)
+color_ramp = SubResource("GradientTexture1D_tbgi4")
+
+[node name="Main" type="Node2D"]
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="ParallaxBackground/ParallaxLayer"]
+z_index = 1
+amount = 350
+texture = ExtResource("3_sugp2")
+lifetime = 3.0
+speed_scale = 0.3
+process_material = SubResource("ParticleProcessMaterial_tefeu")
+
+[node name="Player" parent="." instance=ExtResource("1_o5qli")]
+position = Vector2(1, 0)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+zoom = Vector2(0.85, 0.85)
+
+[node name="EnemySpawner" type="Node2D" parent="."]
+script = ExtResource("2_0wfyh")

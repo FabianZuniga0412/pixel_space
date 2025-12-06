@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://cskadn3k7gw0k"]
+
+[ext_resource type="Texture2D" uid="uid://c1trxbu6vbupo" path="res://assets/Enemies/pixelspace_enemy_cometa.png" id="1_l4e4p"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_opjve"]
+atlas = ExtResource("1_l4e4p")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kbac3"]
+atlas = ExtResource("1_l4e4p")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idt3s"]
+atlas = ExtResource("1_l4e4p")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jhf3y"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_opjve")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kbac3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idt3s")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_3n6dg"]
+radius = 7.0
+
+[node name="Meteor" type="CharacterBody2D" groups=["enemies"]]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_jhf3y")
+frame_progress = 0.17660314
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-2, 3)
+shape = SubResource("CircleShape2D_3n6dg")
