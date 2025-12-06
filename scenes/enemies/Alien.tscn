@@ -1,0 +1,39 @@
+[gd_scene load_steps=7 format=3 uid="uid://8tpw3ypx1r68"]
+
+[ext_resource type="Texture2D" uid="uid://bb81kboui8x2o" path="res://assets/Enemies/pixelspace_enemy_alien.png" id="1_lf3ot"]
+[ext_resource type="Script" path="res://scripts/Alien.gd" id="2_alien"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uby75"]
+atlas = ExtResource("1_lf3ot")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3c6it"]
+atlas = ExtResource("1_lf3ot")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jvqxq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uby75")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3c6it")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_d3h1n"]
+radius = 19.0
+
+[node name="Alien" type="CharacterBody2D"]
+script = ExtResource("2_alien")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_jvqxq")
+frame_progress = 0.54296106
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_d3h1n")

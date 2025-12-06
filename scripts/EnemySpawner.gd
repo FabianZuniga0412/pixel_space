@@ -1,11 +1,77 @@
 extends Node2D
 
+# Export variables for easy tweaking in the editor
+@export var enemy_scenes: Array[PackedScene] = []  # Array of enemy scenes to spawn
+@export var spawn_interval: float = 2.0  # Time between spawns in seconds
+@export var spawn_distance: float = 600.0  # Distance from player to spawn (outside camera)
+@export var max_enemies: int = 10  # Maximum enemies at once
 
-# Called when the node enters the scene tree for the first time.
+var spawn_timer: float = 0.0
+var player: Node2D
+var camera: Camera2D
+
 func _ready() -> void:
-	pass # Replace with function body.
+	# Load default enemy scenes if not set in editor
+	if enemy_scenes.is_empty():
+		enemy_scenes = [
+			load("res://scenes/enemies/meteor.tscn") as PackedScene,
+			load("res://scenes/enemies/asteroid.tscn") as PackedScene,
+			load("res://scenes/enemies/Alien.tscn") as PackedScene
+		]
+	
+	# Get player reference
+	player = get_tree().get_first_node_in_group("player")
+	if player == null:
+		push_error("EnemySpawner: Player not found!")
+	
+	# Get camera reference
+	camera = player.get_node("Camera2D") if player and player.has_node("Camera2D") else null
+	if camera == null:
+		push_error("EnemySpawner: Camera2D not found on player!")
+	
+	# Start spawning immediately
+	spawn_timer = spawn_interval
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	pass
+	if player == null:
+		return
+	
+	# Count current enemies
+	var current_enemies = get_tree().get_nodes_in_group("enemies").size()
+	
+	# Only spawn if we haven't reached max enemies
+	if current_enemies < max_enemies:
+		spawn_timer -= delta
+		
+		if spawn_timer <= 0.0:
+			spawn_enemy_around_player()
+			spawn_timer = spawn_interval
+
+func spawn_enemy_around_player() -> void:
+	if enemy_scenes.is_empty() or player == null:
+		return
+	
+	# Get camera viewport bounds
+	var viewport_size = get_viewport().get_visible_rect().size
+	var zoom = camera.zoom if camera else Vector2.ONE
+	var camera_size = viewport_size / zoom
+	
+	# Calculate spawn position outside camera bounds
+	var player_pos = player.global_position
+	var angle = randf() * TAU  # Random angle in radians (0 to 2π)
+	
+	# Spawn at a distance that ensures enemy is outside camera view
+	# Add some margin to ensure it's definitely off-screen
+	var margin = 50.0
+	var spawn_distance_with_margin = max(spawn_distance, (camera_size.length() / 2) + margin)
+	
+	var spawn_offset = Vector2(cos(angle), sin(angle)) * spawn_distance_with_margin
+	var spawn_position = player_pos + spawn_offset
+	
+	# Randomly select an enemy type
+	var random_enemy_scene = enemy_scenes[randi() % enemy_scenes.size()]
+	
+	# Instantiate the enemy
+	var enemy = random_enemy_scene.instantiate()
+	enemy.position = spawn_position
+	get_parent().add_child(enemy)

@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3 uid="uid://dne5hx7b0ly8h"]
+
+[ext_resource type="Texture2D" uid="uid://bekta6rvmbsw8" path="res://assets/Enemies/pixelspace_enemy_asteroid.png" id="1_uu3pj"]
+[ext_resource type="Script" path="res://scripts/Asteroid.gd" id="2_asteroid"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jrb2b"]
+radius = 13.038404
+
+[node name="Asteroid" type="CharacterBody2D" groups=["enemies"]]
+script = ExtResource("2_asteroid")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(2, -3)
+texture = ExtResource("1_uu3pj")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_jrb2b")

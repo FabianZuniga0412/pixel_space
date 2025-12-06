@@ -1,45 +1,62 @@
-[gd_scene load_steps=7 format=3 uid="uid://cskadn3k7gw0k"]
+[gd_scene load_steps=9 format=3 uid="uid://cskadn3k7gw0k"]
 
 [ext_resource type="Texture2D" uid="uid://c1trxbu6vbupo" path="res://assets/Enemies/pixelspace_enemy_cometa.png" id="1_l4e4p"]
+[ext_resource type="Script" uid="uid://4uqh77g2liu8" path="res://scripts/Meteor.gd" id="1_opjve"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kbac3"]
+atlas = ExtResource("1_l4e4p")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idt3s"]
+atlas = ExtResource("1_l4e4p")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jhf3y"]
+atlas = ExtResource("1_l4e4p")
+region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_opjve"]
 atlas = ExtResource("1_l4e4p")
 region = Rect2(0, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_kbac3"]
-atlas = ExtResource("1_l4e4p")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_idt3s"]
-atlas = ExtResource("1_l4e4p")
-region = Rect2(64, 0, 32, 32)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_jhf3y"]
 animations = [{
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_opjve")
-}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kbac3")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_idt3s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jhf3y")
 }],
 "loop": true,
-"name": &"default",
+"name": &"Moving",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_opjve")
+}],
+"loop": true,
+"name": &"idle",
 "speed": 5.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_3n6dg"]
-radius = 7.0
+radius = 12.083046
 
 [node name="Meteor" type="CharacterBody2D" groups=["enemies"]]
+rotation = 0.4892765
+script = ExtResource("1_opjve")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+rotation = 0.7502591
 sprite_frames = SubResource("SpriteFrames_jhf3y")
-frame_progress = 0.17660314
+animation = &"Moving"
+frame_progress = 0.6948188
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(-2, 3)
+position = Vector2(-4.470667, 0.11460316)
 shape = SubResource("CircleShape2D_3n6dg")
