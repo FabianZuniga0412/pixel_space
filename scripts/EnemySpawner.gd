@@ -44,7 +44,13 @@ func _process(delta: float) -> void:
 		spawn_timer -= delta
 		
 		if spawn_timer <= 0.0:
-			spawn_enemy_around_player()
+			# Get how many enemies to spawn based on game progress
+			var spawn_count = Global.get_enemy_spawn_count()
+			
+			# Spawn the calculated number of enemies
+			for i in range(spawn_count):
+				spawn_enemy_around_player()
+			
 			spawn_timer = spawn_interval
 
 func spawn_enemy_around_player() -> void:

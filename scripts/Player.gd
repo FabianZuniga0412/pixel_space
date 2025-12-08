@@ -43,9 +43,10 @@ func _process(delta: float) -> void:
 	# Rotate player to face mouse
 	rotate_toward_mouse()
 	
-	# Handle shooting with spacebar
-	if Input.is_action_just_pressed("shoot") and shoot_timer <= 0.0:
-		shoot()
+	# Handle shooting with spacebar (only if not paused)
+	if not get_tree().paused:
+		if Input.is_action_just_pressed("shoot") and shoot_timer <= 0.0:
+			shoot()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Handle right mouse button click directly (button_index 2 = right click)

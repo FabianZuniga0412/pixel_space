@@ -44,3 +44,36 @@ func get_asteroid_speed() -> float:
 func start_game() -> void:
 	game_start_time = Time.get_ticks_msec() / 1000.0
 	current_asteroid_speed = asteroid_base_speed
+
+func get_enemy_spawn_count() -> int:
+	# Calcula cuántos enemigos deben spawnear basado en el progreso de velocidad
+	# La cantidad de enemigos va de la mano con la velocidad
+	if game_start_time == 0.0:
+		return 1  # Al inicio, spawnea 1 enemigo
+	
+	var elapsed_time = Time.get_ticks_msec() / 1000.0 - game_start_time
+	
+	# Si ya pasó el tiempo máximo (velocidad máxima alcanzada), 
+	# spawnea de 1 a 3 enemigos aleatoriamente
+	if elapsed_time >= time_to_max_speed:
+		return randi_range(1, 3)
+	
+	# Calcula el progreso (0.0 a 1.0) basado en la velocidad
+	# Mismo progreso que la velocidad para que vayan de la mano
+	var progress = elapsed_time / time_to_max_speed
+	
+	# Al inicio (progress = 0): spawnea 1 enemigo
+	# Progresivamente: aumenta hasta 3 enemigos cuando llega al máximo
+	# Interpolación lineal: 1 + (3-1) * progress = 1 + 2*progress
+	var spawn_count = 1 + int(2 * progress)
+	
+	# Asegurar que esté entre 1 y 3 durante la progresión
+	return clamp(spawn_count, 1, 3)
+
+func get_spawn_progress() -> float:
+	# Retorna el progreso de dificultad (0.0 a 1.0)
+	if game_start_time == 0.0:
+		return 0.0
+	
+	var elapsed_time = Time.get_ticks_msec() / 1000.0 - game_start_time
+	return clamp(elapsed_time / time_to_max_speed, 0.0, 1.0)

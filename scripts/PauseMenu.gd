@@ -9,7 +9,8 @@ func _ready() -> void:
 	continue_button.pressed.connect(_on_continue_pressed)
 	exit_button.pressed.connect(_on_exit_pressed)
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	# Only handle ESC key, don't interfere with other inputs
 	if event.is_action_pressed("ui_cancel"):  # ESC key
 		if get_tree().paused:
 			# Si está pausado, quitar pausa

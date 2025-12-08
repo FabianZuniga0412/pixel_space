@@ -7,9 +7,15 @@ extends Control
 var api_url = "http://localhost:3000"  # Cambiar cuando subas tu servidor
 
 func _ready():
-	$LoginButton.pressed.connect(_on_login_pressed)
+	# Check if signals are already connected (from .tscn file)
+	if not $LoginButton.pressed.is_connected(_on_login_pressed):
+		$LoginButton.pressed.connect(_on_login_pressed)
+	
 	if has_node("SkipButton"):
-		$SkipButton.pressed.connect(_on_skip_pressed)
+		var skip_button = $SkipButton
+		# Only connect if not already connected (may be connected in .tscn)
+		if not skip_button.pressed.is_connected(_on_skip_pressed):
+			skip_button.pressed.connect(_on_skip_pressed)
 	
 	# Configurar input para solo mayúsculas
 	name_input.text_changed.connect(_on_name_changed)
