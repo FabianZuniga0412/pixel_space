@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-@export var speed: float = 100.0
+@export var base_speed: float = 100.0  # Velocidad base (se actualiza dinámicamente)
 @export var damage: int = 10
 
 var player: Node2D
@@ -24,6 +24,9 @@ func _ready() -> void:
 	# Play the "Moving" animation
 	animated_sprite.play("Moving")
 	
+	# Obtener velocidad actual del sistema global
+	base_speed = Global.get_asteroid_speed()
+	
 	# Calculate direction toward player
 	update_direction()
 
@@ -31,11 +34,14 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		return
 	
+	# Actualizar velocidad basada en el tiempo del juego
+	base_speed = Global.get_asteroid_speed()
+	
 	# Update direction toward player
 	update_direction()
 	
 	# Move toward player
-	velocity = direction * speed
+	velocity = direction * base_speed
 	move_and_slide()
 	
 	# Rotate to face the player (fire pointing toward player)

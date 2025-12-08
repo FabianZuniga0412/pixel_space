@@ -1,13 +1,17 @@
 extends CharacterBody2D
 
-@export var max_health: int = 100
+@export var max_health: int = 3  # Player dies after 3 hits
 @export var speed: float = 200.0
 @export var explosion_scene: PackedScene  # Assign in editor
+@export var player_bullet_scene: PackedScene  # Assign in editor
+@export var shoot_cooldown: float = 0.3  # Time between shots
+@export var bullet_speed: float = 500.0
 
 var health: int
 var invulnerable: bool = false
 var invulnerability_duration: float = 1.0
 var invulnerability_timer: float = 0.0
+var shoot_timer: float = 0.0
 
 signal health_changed(new_health: int)
 signal player_died
@@ -19,6 +23,10 @@ func _ready() -> void:
 	# Load explosion scene if not set in editor
 	if explosion_scene == null:
 		explosion_scene = load("res://scenes/explosion.tscn") as PackedScene
+	
+	# Load player bullet scene if not set in editor
+	if player_bullet_scene == null:
+		player_bullet_scene = load("res://scenes/player_bullet.tscn") as PackedScene
 
 func _process(delta: float) -> void:
 	# Handle invulnerability timer
@@ -27,6 +35,61 @@ func _process(delta: float) -> void:
 		if invulnerability_timer <= 0.0:
 			invulnerable = false
 			modulate = Color.WHITE  # Reset visual feedback
+	
+	# Handle shooting cooldown
+	if shoot_timer > 0.0:
+		shoot_timer -= delta
+	
+	# Rotate player to face mouse
+	rotate_toward_mouse()
+	
+	# Handle shooting with spacebar
+	if Input.is_action_just_pressed("shoot") and shoot_timer <= 0.0:
+		shoot()
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Handle right mouse button click directly (button_index 2 = right click)
+	# Only process if game is not paused
+	if get_tree().paused:
+		return
+		
+	if event is InputEventMouseButton:
+		if event.button_index == 2 and event.pressed and shoot_timer <= 0.0:
+			shoot()
+			get_viewport().set_input_as_handled()
+
+func rotate_toward_mouse() -> void:
+	# Get mouse position in world coordinates
+	var mouse_pos = get_global_mouse_position()
+	var direction_to_mouse = (mouse_pos - global_position).normalized()
+	
+	# Calculate angle and rotate player
+	var angle = direction_to_mouse.angle()
+	rotation = angle + PI / 2  # Adjust offset based on sprite orientation
+
+func shoot() -> void:
+	if player_bullet_scene == null:
+		return
+	
+	# Reset shoot timer
+	shoot_timer = shoot_cooldown
+	
+	# Calculate direction toward mouse (where player is facing)
+	var mouse_pos = get_global_mouse_position()
+	var direction = (mouse_pos - global_position).normalized()
+	
+	# Spawn bullet from the specified position (0, -20) in local coordinates
+	# Transform the local position to world coordinates using the player's transform
+	var local_spawn_pos = Vector2(0, -20)
+	var world_spawn_pos = to_global(local_spawn_pos)
+	
+	# Instantiate bullet
+	var bullet = player_bullet_scene.instantiate()
+	bullet.global_position = world_spawn_pos
+	bullet.set_direction(direction)
+	
+	# Add to scene tree
+	get_tree().current_scene.add_child(bullet)
 
 func take_damage(damage: int, damage_direction: Vector2 = Vector2.ZERO, hit_position: Vector2 = Vector2.ZERO) -> void:
 	if invulnerable:
@@ -67,8 +130,16 @@ func spawn_explosion(damage_direction: Vector2, position: Vector2) -> void:
 
 func die() -> void:
 	player_died.emit()
-	# You can add death logic here (game over screen, etc.)
-	print("Player died!")
+	# Save game stats to Global
+	var ui = get_tree().get_first_node_in_group("game_ui")
+	if ui and ui.has_method("get_game_stats"):
+		var stats = ui.get_game_stats()
+		Global.final_score = stats.score
+		Global.time_survived = stats.time
+		Global.enemies_destroyed = stats.enemies
+	
+	# Go to name input scene (game over)
+	get_tree().change_scene_to_file("res://scenes/login.tscn")
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
 	if body.is_in_group("enemies"):

@@ -1,0 +1,95 @@
+[gd_scene load_steps=2 format=3 uid="uid://culjnjj4abk4k"]
+
+[ext_resource type="Script" uid="uid://chdhp6ah2h61g" path="res://scripts/HowToPlay.gd" id="1_howto"]
+
+[node name="HowToPlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_howto")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "HOW TO PLAY"
+horizontal_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="InstructionsLabel" type="Label" parent="VBoxContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "CONTROLES:
+• Mover mouse → Rota la nave en cualquier dirección.
+• Click derecho o Barra Espaciadora → Dispara.
+• ESC → Pausa el juego y abre el menú.
+
+⸻
+
+OBJETIVO DEL JUEGO
+
+Sobrevive el mayor tiempo posible mientras te atacan diferentes tipos de enemigos. Gestiona tu puntería, tu movilidad y el uso adecuado del escudo para mantenerte con vida.
+
+⸻
+
+ENEMIGOS
+
+METEORS
+• Rápidos y agresivos.
+• Te persiguen directamente.
+• Tienen una cola de fuego que apunta hacia tu posición.
+• Intenta mantener distancia y destruirlos antes de que se acerquen demasiado.
+
+ASTEROIDS
+• Más lentos que los Meteors, pero muy resistentes.
+• Se mueven mientras giran constantemente.
+• Aumentan su velocidad con el tiempo.
+• Trata de dispararles desde lejos y evita quedarte en su trayectoria.
+
+ALIENS
+• Permanecen quietos en su posición.
+• Giran lentamente mientras te apuntan.
+• Disparan balas rojas: estas son las únicas que pueden dañarte.
+• La amenaza principal no es el Alien en sí, sino sus disparos.
+
+⸻
+
+ESCUDO PROTECTOR
+
+Tu nave cuenta con un escudo azul, representado como un rectángulo semitransparente detrás de la nave.
+
+CÓMO FUNCIONA
+• Solo protege tu parte trasera.
+• Bloquea las balas rojas disparadas por los Aliens.
+• Se mueve y rota automáticamente junto con tu nave.
+
+ESTRATEGIA CON EL ESCUDO
+• Si un Alien está disparando, gira tu nave de modo que tu espalda quede hacia él.
+• El escudo interceptará los proyectiles, permitiéndote reposicionarte o contraatacar.
+• Úsalo inteligentemente: protegerte por detrás significa que estarás vulnerable por delante a Meteors y Asteroids.
+
+⸻
+
+CONSEJOS GENERALES
+• Mantente en movimiento; quedarte quieto te hace un blanco fácil.
+• Prioriza destruir Meteors si están cerca: son los que más rápidamente pueden acabar contigo.
+• Usa el escudo como herramienta táctica, no como protección total.
+• Controlar el ángulo de tu nave es tan importante como disparar."
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+text = "Back to Menu"

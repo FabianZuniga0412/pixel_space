@@ -1,10 +1,14 @@
 extends CharacterBody2D
 
-@export var speed: float = 300.0
+@export var base_speed: float = 100.0  # Starting speed (slow)
+@export var max_speed: float = 300.0  # Maximum speed
+@export var speed_increase_rate: float = 50.0  # Speed increase per second
 @export var damage: int = 5
 
 var direction: Vector2
 var player: Node2D
+var current_speed: float
+var time_alive: float = 0.0
 
 func _ready() -> void:
 	# Add to bullets group
@@ -12,6 +16,9 @@ func _ready() -> void:
 	
 	# Get player reference
 	player = get_tree().get_first_node_in_group("player")
+	
+	# Initialize speed (start slow)
+	current_speed = base_speed
 	
 	# Get Area2D node (should be set up in scene)
 	var area = $Area2D
@@ -21,8 +28,12 @@ func _ready() -> void:
 			area.body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
+	# Increase speed over time (gradually accelerate)
+	time_alive += delta
+	current_speed = min(base_speed + (speed_increase_rate * time_alive), max_speed)
+	
 	# Move in the set direction
-	velocity = direction * speed
+	velocity = direction * current_speed
 	move_and_slide()
 	
 	# Remove bullet if it goes too far from player (cleanup)
@@ -44,4 +55,3 @@ func set_direction(new_direction: Vector2) -> void:
 
 func get_damage() -> int:
 	return damage
-

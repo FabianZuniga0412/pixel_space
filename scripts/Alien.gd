@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-@export var rotation_speed: float = 1.0  # Rotation speed in radians per second
+@export var rotation_speed: float = 1.0  # Rotation speed in radians per second (se puede modificar en Global)
 @export var shoot_interval: float = 2.0  # Time between shots
 @export var bullet_scene: PackedScene
 @export var bullet_speed: float = 300.0
@@ -17,8 +17,12 @@ func _ready() -> void:
 		push_error("Alien: Player not found!")
 		return
 	
-	# Don't add to enemies group - aliens don't collide with player body
-	# Only their bullets hit the player
+	# Add to enemies group so player bullets can destroy them
+	# Aliens don't collide with player body, but can be shot
+	add_to_group("enemies")
+	
+	# Obtener velocidad de rotación desde Global (FÁCIL DE MODIFICAR)
+	rotation_speed = Global.alien_rotation_speed
 	
 	# Get reference to AnimatedSprite2D
 	animated_sprite = $AnimatedSprite2D

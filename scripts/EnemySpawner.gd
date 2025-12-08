@@ -56,22 +56,63 @@ func spawn_enemy_around_player() -> void:
 	var zoom = camera.zoom if camera else Vector2.ONE
 	var camera_size = viewport_size / zoom
 	
-	# Calculate spawn position outside camera bounds
+	# Calculate spawn position
 	var player_pos = player.global_position
 	var angle = randf() * TAU  # Random angle in radians (0 to 2π)
 	
-	# Spawn at a distance that ensures enemy is outside camera view
-	# Add some margin to ensure it's definitely off-screen
-	var margin = 50.0
-	var spawn_distance_with_margin = max(spawn_distance, (camera_size.length() / 2) + margin)
+	# Weighted random selection for enemy types
+	# Spawn rates: Meteors (50%), Asteroids (30%), Aliens (20%)
+	var random_value = randf()
+	var selected_enemy_scene: PackedScene
 	
-	var spawn_offset = Vector2(cos(angle), sin(angle)) * spawn_distance_with_margin
-	var spawn_position = player_pos + spawn_offset
+	# Find enemy scenes by their paths
+	var meteor_scene: PackedScene = null
+	var asteroid_scene: PackedScene = null
+	var alien_scene: PackedScene = null
 	
-	# Randomly select an enemy type
-	var random_enemy_scene = enemy_scenes[randi() % enemy_scenes.size()]
+	for scene in enemy_scenes:
+		var path = scene.resource_path.to_lower()
+		if "meteor" in path:
+			meteor_scene = scene
+		elif "asteroid" in path:
+			asteroid_scene = scene
+		elif "alien" in path:
+			alien_scene = scene
 	
-	# Instantiate the enemy
-	var enemy = random_enemy_scene.instantiate()
+	# Select based on weighted probability
+	if random_value < 0.5:
+		# Meteors: 50% chance (0.0 - 0.5)
+		selected_enemy_scene = meteor_scene if meteor_scene else enemy_scenes[0]
+	elif random_value < 0.8:
+		# Asteroids: 30% chance (0.5 - 0.8)
+		selected_enemy_scene = asteroid_scene if asteroid_scene else enemy_scenes[1] if enemy_scenes.size() > 1 else enemy_scenes[0]
+	else:
+		# Aliens: 20% chance (0.8 - 1.0)
+		selected_enemy_scene = alien_scene if alien_scene else enemy_scenes[2] if enemy_scenes.size() > 2 else enemy_scenes[0]
+	
+	# Check if this is an Alien - aliens should spawn closer (within camera view)
+	# Check by scene path or node name
+	var scene_path = selected_enemy_scene.resource_path
+	var is_alien = "Alien" in scene_path or "alien" in scene_path.to_lower()
+	
+	var enemy = selected_enemy_scene.instantiate()
+	
+	var spawn_position: Vector2
+	if is_alien:
+		# Aliens spawn within camera view but around the player
+		# Spawn at a distance that's visible but not too close
+		var min_distance = 100.0  # Minimum distance from player
+		var max_distance = min(camera_size.x, camera_size.y) * 0.4  # Within 40% of camera size
+		var alien_distance = randf_range(min_distance, max_distance)
+		var spawn_offset = Vector2(cos(angle), sin(angle)) * alien_distance
+		spawn_position = player_pos + spawn_offset
+	else:
+		# Meteors and Asteroids spawn outside camera view
+		var margin = 50.0
+		var spawn_distance_with_margin = max(spawn_distance, (camera_size.length() / 2) + margin)
+		var spawn_offset = Vector2(cos(angle), sin(angle)) * spawn_distance_with_margin
+		spawn_position = player_pos + spawn_offset
+	
+	# Set position and add to scene
 	enemy.position = spawn_position
 	get_parent().add_child(enemy)

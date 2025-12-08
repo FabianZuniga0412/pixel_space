@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-@export var speed: float = 100.0
+@export var base_speed: float = 80.0  # Velocidad base (se actualiza dinámicamente)
 @export var damage: int = 10
 
 var player: Node2D
@@ -17,6 +17,9 @@ func _ready() -> void:
 	# Add to enemies group
 	add_to_group("enemies")
 	
+	# Obtener velocidad actual del sistema global
+	base_speed = Global.get_asteroid_speed()
+	
 	# Calculate direction toward player
 	update_direction()
 
@@ -24,11 +27,14 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		return
 	
+	# Actualizar velocidad basada en el tiempo del juego
+	base_speed = Global.get_asteroid_speed()
+	
 	# Update direction toward player
 	update_direction()
 	
 	# Move toward player
-	velocity = direction * speed
+	velocity = direction * base_speed
 	move_and_slide()
 	
 	# Rotate slowly as it moves (asteroid spinning)
@@ -49,11 +55,16 @@ func check_player_collision() -> void:
 		return
 	
 	# Check if asteroid is close enough to player (collision detection)
+	# Use a larger threshold to ensure collision is detected
 	var distance_to_player = global_position.distance_to(player.global_position)
-	var collision_threshold = 25.0  # Adjust based on your collision shapes
+	var collision_threshold = 30.0  # Increased threshold
 	
 	if distance_to_player < collision_threshold:
-		# Asteroid touched player - disappear
-		# The player's collision handler will spawn the explosion
+		# Trigger player damage manually to ensure explosion spawns
+		var damage_direction = (player.global_position - global_position).normalized()
+		var hit_position = (player.global_position + global_position) / 2.0
+		if player.has_method("take_damage"):
+			player.take_damage(damage, damage_direction, hit_position)
+		
+		# Remove asteroid immediately (no need for delay)
 		queue_free()
-
