@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://bd6b13qx52u83"]
+[gd_scene load_steps=2 format=3 uid="uid://bd6b13qx52u83"]
 
-[ext_resource type="Script" path="res://scripts/MainMenu.gd" id="1_main_menu"]
+[ext_resource type="Script" uid="uid://bltxmplvmf2a" path="res://scripts/MainMenu.gd" id="1_main_menu"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -40,4 +40,3 @@ text = "Leaderboards"
 [node name="ExitButton" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 text = "Exit"
-
