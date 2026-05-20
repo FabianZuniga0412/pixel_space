@@ -46,9 +46,14 @@ func _on_login_pressed():
 		return
 
 	if not BackendConfig.is_configured():
-		status_label.text = BackendConfig.get_missing_configuration_message()
+		_continue_to_leaderboard_offline(
+			player_name,
+			"Online leaderboard is not configured. Continuing offline..."
+		)
 		return
 
+	Global.player_name = player_name
+	Global.last_submit_succeeded = false
 	status_label.text = "Submitting score..."
 
 	var body = {
@@ -70,7 +75,10 @@ func _on_login_pressed():
 	)
 
 	if error != OK:
-		status_label.text = "Failed to send request"
+		_continue_to_leaderboard_offline(
+			player_name,
+			"Could not reach the online leaderboard. Continuing offline..."
+		)
 		return
 
 func _on_submit_score_completed(result, response_code, headers, body):
@@ -78,6 +86,7 @@ func _on_submit_score_completed(result, response_code, headers, body):
 	print("  Result: ", result)
 	print("  Response code: ", response_code)
 	print("  Headers: ", headers)
+	var current_name = Global.player_name if not Global.player_name.is_empty() else name_input.text.strip_edges()
 
 	if result != 0:
 		var error_msg = "Connection failed: "
@@ -102,7 +111,7 @@ func _on_submit_score_completed(result, response_code, headers, body):
 				error_msg += "Too many redirects"
 			_:
 				error_msg += "Unknown error (" + str(result) + ")"
-		status_label.text = error_msg
+		_continue_to_leaderboard_offline(current_name, error_msg + ". Continuing offline...")
 		print("Error details: ", error_msg)
 		return
 
@@ -111,18 +120,24 @@ func _on_submit_score_completed(result, response_code, headers, body):
 	var data = JSON.parse_string(body_text)
 
 	if response_code != 200 and response_code != 201:
-		status_label.text = "Server error: " + str(response_code)
+		var server_message = "Server error: " + str(response_code)
 		if data is Dictionary and data.has("error"):
-			status_label.text = str(data["error"])
+			server_message = str(data["error"])
+		_continue_to_leaderboard_offline(current_name, server_message + ". Continuing offline...")
 		return
 
 	if data == null or not (data is Dictionary):
-		status_label.text = "Invalid server response"
+		_continue_to_leaderboard_offline(
+			current_name,
+			"Invalid leaderboard response. Continuing offline..."
+		)
 		print("Failed to parse JSON. Body was: ", body_text)
 		return
 
 	Global.player_id = str(data.get("player_id", ""))
 	Global.player_name = str(data.get("nickname", name_input.text.strip_edges()))
+	Global.last_submit_succeeded = true
+	Global.backend_status_message = ""
 	status_label.text = "Score submitted!"
 
 	print("Player synced:", Global.player_name, "ID =", Global.player_id)
@@ -132,6 +147,14 @@ func _on_submit_score_completed(result, response_code, headers, body):
 
 func _on_skip_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+func _continue_to_leaderboard_offline(player_name: String, message: String) -> void:
+	Global.player_name = player_name
+	Global.last_submit_succeeded = false
+	Global.backend_status_message = message
+	status_label.text = message
+	await get_tree().create_timer(1.5).timeout
+	get_tree().change_scene_to_file("res://scenes/leaderboard.tscn")
 
 func _is_valid_nickname(player_name: String) -> bool:
 	if player_name.length() < 3 or player_name.length() > 5:

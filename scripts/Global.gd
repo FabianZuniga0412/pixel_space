@@ -5,6 +5,8 @@ var player_name: String = ""
 var final_score: int = 0
 var time_survived: float = 0.0
 var enemies_destroyed: int = 0
+var last_submit_succeeded: bool = false
+var backend_status_message: String = ""
 
 # Enemy speed progression system
 # FÁCIL DE MODIFICAR - Cambia estos valores según necesites:

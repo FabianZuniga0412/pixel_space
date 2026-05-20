@@ -2,8 +2,8 @@ extends Node
 
 # Public client configuration for the Supabase-backed web build.
 # Fill these values after creating the Supabase project.
-const SUPABASE_URL := ""
-const SUPABASE_ANON_KEY := ""
+const SUPABASE_URL := "https://lnsajqipfahtqwivjqfe.supabase.co"
+const SUPABASE_ANON_KEY := "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxuc2FqcWlwZmFodHF3aXZqcWZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzMTU1NTcsImV4cCI6MjA5NDg5MTU1N30.E9JY82Py0Q8KdWty6dlFGWh9qF56ohKkrJjSOeOqs2U"
 const SUBMIT_SCORE_FUNCTION := "submit-score"
 const LEADERBOARD_VIEW := "leaderboard_top_20"
 

@@ -1,11 +1,32 @@
-import { createClient } from "jsr:@supabase/supabase-js@2";
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
+
+function getServiceHeaders(serviceRoleKey: string, extraHeaders: Record<string, string> = {}) {
+  return {
+    apikey: serviceRoleKey,
+    Authorization: `Bearer ${serviceRoleKey}`,
+    "Content-Type": "application/json",
+    ...extraHeaders,
+  };
+}
+
+function getAnonHeaders(anonKey: string, extraHeaders: Record<string, string> = {}) {
+  return {
+    apikey: anonKey,
+    Authorization: `Bearer ${anonKey}`,
+    "Content-Type": "application/json",
+    ...extraHeaders,
+  };
+}
+
+async function parseJsonSafe(response: Response) {
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
@@ -19,15 +40,15 @@ Deno.serve(async (request) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 
-    if (!supabaseUrl || !serviceRoleKey) {
+    if (!supabaseUrl || !serviceRoleKey || !anonKey) {
       return Response.json(
         { error: "Missing Supabase function secrets" },
         { status: 500, headers: corsHeaders },
       );
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
     const payload = await request.json();
     const nickname = String(payload.nickname ?? "").trim().toUpperCase();
     const score = Number(payload.score);
@@ -46,53 +67,41 @@ Deno.serve(async (request) => {
       );
     }
 
-    const { data: existingPlayer, error: selectError } = await supabase
-      .from("players")
-      .select("id, nickname")
-      .eq("nickname", nickname)
-      .maybeSingle();
+    const scoreResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/submit_score`, {
+      method: "POST",
+      headers: getAnonHeaders(anonKey),
+      body: JSON.stringify({
+        p_nickname: nickname,
+        p_score: score,
+      }),
+    });
 
-    if (selectError) {
-      throw selectError;
+    if (!scoreResponse.ok) {
+      const errorData = await parseJsonSafe(scoreResponse);
+      throw new Error(errorData?.message ?? "Failed to save score");
     }
 
-    let playerId = existingPlayer?.id ?? null;
+    const scoreData = await parseJsonSafe(scoreResponse) as Array<{ player_id: string; nickname: string; score: number }> | null;
+    const savedScore = scoreData?.[0];
 
-    if (!playerId) {
-      const { data: insertedPlayer, error: insertPlayerError } = await supabase
-        .from("players")
-        .insert({ nickname })
-        .select("id, nickname")
-        .single();
-
-      if (insertPlayerError) {
-        throw insertPlayerError;
-      }
-
-      playerId = insertedPlayer.id;
-    }
-
-    const { error: scoreError } = await supabase
-      .from("scores")
-      .insert({ player_id: playerId, score });
-
-    if (scoreError) {
-      throw scoreError;
+    if (!savedScore?.player_id) {
+      throw new Error("submit_score RPC returned no player id");
     }
 
     return Response.json(
       {
         success: true,
-        player_id: playerId,
-        nickname,
-        score,
+        player_id: savedScore.player_id,
+        nickname: savedScore.nickname,
+        score: savedScore.score,
       },
       { status: 200, headers: corsHeaders },
     );
   } catch (error) {
     console.error(error);
+    const message = error instanceof Error ? error.message : String(error);
     return Response.json(
-      { error: "Unexpected server error" },
+      { error: message },
       { status: 500, headers: corsHeaders },
     );
   }
