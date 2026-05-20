@@ -1,6 +1,6 @@
 extends Node
 
-var player_id: int = -1
+var player_id: String = ""
 var player_name: String = ""
 var final_score: int = 0
 var time_survived: float = 0.0
